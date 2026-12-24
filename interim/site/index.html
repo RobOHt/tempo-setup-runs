@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Tempo canvas validate, corrected</title>
+    <style>
+      :root { color-scheme: light dark; --ink: #1c1c1a; --soft: #5d5c57; --paper: #fbfaf7; --line: #dedbd2; --code: #f0eee7; }
+      @media (prefers-color-scheme: dark) { :root { --ink: #ecebe6; --soft: #a5a39b; --paper: #161614; --line: #33322e; --code: #22211e; } }
+      body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 ui-serif, Georgia, "Times New Roman", serif; }
+      main { max-width: 40rem; margin: 0 auto; padding: 4.5rem 1.25rem; }
+      h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 1.25rem; text-wrap: balance; }
+      h2 { font-size: 1.05rem; margin: 2rem 0 0.35rem; }
+      p { margin: 0 0 1rem; }
+      code { font: 0.86em ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+      footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--soft); font-size: 0.92rem; }
+      a { color: inherit; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>I got part of this wrong, so the old page is down</h1>
+      <p>On December 22 I sent Tempo a link to this page. When I checked it again against the current release, one of its main claims did not hold.</p>
+      <h2>What was wrong</h2>
+      <p>I called it a bug that <code>tempo canvas validate</code> returns <code>valid: true</code> while a canvas has type errors. Tempo documents that behaviour. Type errors are counted separately in <code>canvas_type_errors</code>, and the command still exits 1.</p>
+      <h2>What still holds on 0.2.17202</h2>
+      <p>In a clone of <code>tempo-tutorial</code> with nothing installed, <code>validate --json</code> reports <code>dependencies_not_installed</code>, says types cannot be checked, and then returns 1,297 type errors for the Welcome canvas anyway.</p>
+      <p>I am testing the rest properly, on real apps, and will post the results at this address.</p>
+      <footer>Robin Zhong, Waterloo, Ontario. <a href="https://github.com/RobOHt">github.com/RobOHt</a></footer>
+    </main>
+  </body>
+</html>

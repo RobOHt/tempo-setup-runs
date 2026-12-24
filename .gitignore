@@ -3,5 +3,7 @@ dist/
 .wrangler/
 *.log
 .DS_Store
-runs/
+/runs/
 *.tsbuildinfo
+# Everything from the logs. publish.ts splits it into the files the page serves.
+site/src/data/runs.json

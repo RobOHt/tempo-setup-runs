@@ -1,0 +1,209 @@
+{
+  "tempo": "0.2.17202",
+  "results": [
+    {
+      "check": "stylesheet",
+      "app": "shadcn-admin",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "shadcn-admin",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "memos",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "memos",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "excalidraw",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "excalidraw",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "epic-stack",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "epic-stack",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "uptime-kuma",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "uptime-kuma",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "chatwoot",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "chatwoot",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "movies",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "movies",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "chat-ui",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "chat-ui",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "stylesheet",
+      "app": "astro-paper",
+      "what": "as tempo init wrote it",
+      "outcome": "exit 1, TS2882"
+    },
+    {
+      "check": "stylesheet",
+      "app": "astro-paper",
+      "what": "plus tempo/designs/styles.d.ts",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "blank",
+      "app": "chatbot",
+      "what": "the app's own globals.css",
+      "outcome": "exit 0, BLANK picture"
+    },
+    {
+      "check": "blank",
+      "app": "chatbot",
+      "what": "plus overflow: visible in tempo/app/globals.css",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "wait",
+      "app": "shadcn-admin",
+      "what": "a storyboard that renders",
+      "outcome": "5 s, exit 0, painted"
+    },
+    {
+      "check": "wait",
+      "app": "shadcn-admin",
+      "what": "a storyboard that throws at once",
+      "outcome": "35 s, exit 1, screenshot: Timeout 29991.84ms exceeded. Call log: - taking element screenshot - disabled all CSS animations - waiting for fonts to load... - fonts loaded - attempting sc"
+    },
+    {
+      "check": "crash",
+      "app": "movies",
+      "what": "first validate, host never started",
+      "outcome": "exit 1, crashed: Failed to parse tsconfig at ./tempo/tsconfig.json: Cannot read file './tempo/.nuxt/tsconfig.json'."
+    },
+    {
+      "check": "crash",
+      "app": "movies",
+      "what": "validate again, host has run once",
+      "outcome": "exit 0"
+    },
+    {
+      "check": "preview",
+      "app": "movies",
+      "what": "capture, no preview open",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "preview",
+      "app": "movies",
+      "what": "capture, preview open",
+      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Another Nuxt dev server (PID 6989) is running in this worktree's Tempo canvas folder and holds "
+    },
+    {
+      "check": "preview",
+      "app": "movies",
+      "what": "the same, with NUXT_IGNORE_LOCK=1",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "preview",
+      "app": "movies",
+      "what": "capture, preview closed again",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "new-expo-app",
+      "what": "expo ~58.1.5, as tempo init wrote it",
+      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 30622ms. The page reported: 500 http://localhost:50403/index.bundle?platform=web&dev=true&hot=false&lazy=true&tra"
+    },
+    {
+      "check": "expo",
+      "app": "new-expo-app",
+      "what": "package exports on in tempo/metro.config.js",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "obytes",
+      "what": "expo 54, typescript 7.1.1-rc from tempo init",
+      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Tempo host dev server exited before readiness (code 1) Process output: Starting project at ./te"
+    },
+    {
+      "check": "expo",
+      "app": "obytes",
+      "what": "expo 54, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "startup",
+      "app": "umami",
+      "what": "no APP_SECRET set",
+      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Dev server exited before its URL became reachable"
+    },
+    {
+      "check": "startup",
+      "app": "umami",
+      "what": "any APP_SECRET",
+      "outcome": "exit 0, painted"
+    }
+  ]
+}

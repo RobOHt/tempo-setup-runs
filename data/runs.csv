@@ -1,0 +1,52 @@
+app,prompt,run,seconds,first_storyboard_s,cost_usd,turns,storyboards,rendered,passes_validate,validate_calls,validate_failed,capture_calls,capture_failed,capture_waited_30s,blank_pictures,drawn_as_react_first,validate_problems,other_problems
+shadcn-admin,as published,1,106,54,0.35,17,4,4,false,5,5,4,0,0,0,false,TS2307 TS2882 host_setup_issue,
+shadcn-admin,as published,2,102,56,0.37,21,5,5,true,3,1,3,0,0,0,false,TS2882,
+shadcn-admin,as published,3,89,72,0.29,11,5,5,true,2,1,1,0,0,0,false,TS2882,
+memos,as published,1,292,116,0.66,36,5,5,false,7,7,8,2,2,0,false,TS2307 TS2882 missing_package,
+memos,as published,2,372,71,0.65,27,5,5,false,9,9,12,4,3,0,false,TS2307 TS2322 TS2875 TS2882 TS7026 host_setup_issue missing_package,
+memos,as published,3,258,69,0.62,32,5,5,false,5,5,7,1,1,0,false,TS2305 TS2307 TS2724 TS2875 TS2882 TS7026 host_setup_issue missing_package,
+excalidraw,as published,1,295,164,0.57,28,5,5,true,5,2,8,2,2,0,false,TS2307 TS2882 host_setup_issue,
+excalidraw,as published,2,270,88,0.57,26,5,5,true,5,1,6,1,1,0,false,TS2882,
+excalidraw,as published,3,255,78,0.54,23,5,5,true,3,1,7,1,1,0,false,TS2882,
+epic-stack,as published,1,97,63,0.32,13,4,4,true,3,1,2,0,0,0,false,TS2882,
+epic-stack,as published,2,102,53,0.29,13,4,4,false,3,3,4,0,0,0,false,TS2307 TS2882 host_setup_issue,
+epic-stack,as published,3,160,64,0.47,24,4,4,true,7,1,5,0,0,0,false,TS2882,
+chatbot,as published,1,365,272,0.62,33,5,5,true,3,0,8,0,0,6,false,,
+chatbot,as published,2,396,266,0.69,36,5,1,true,3,1,12,0,0,11,false,TS2307 host_setup_issue,
+chatbot,as published,3,352,213,0.67,39,5,5,true,7,1,10,0,0,3,false,TS2307 host_setup_issue,
+umami,as published,1,159,93,0.51,19,5,5,true,2,0,3,1,0,0,false,,startup
+umami,as published,2,236,97,0.53,23,5,5,true,6,1,6,0,0,0,false,,startup
+umami,as published,3,272,85,0.54,26,5,5,true,7,1,8,1,0,0,false,TS2307 host_setup_issue,startup
+uptime-kuma,as published,1,259,157,0.64,38,4,4,true,5,2,7,3,2,0,true,TS2882 TS7016,
+uptime-kuma,as published,2,190,134,0.56,25,4,4,false,4,4,5,1,1,0,true,TS2882 TS7016,
+uptime-kuma,as published,3,228,181,0.54,27,5,5,true,4,3,4,1,1,0,true,TS2882 TS7016,
+uptime-kuma,with guide,1,295,70,0.7,36,5,5,true,8,1,8,0,0,0,false,TS2882 TS7006 TS7016,
+uptime-kuma,with guide,2,138,81,0.46,20,5,5,true,3,1,4,0,0,0,false,TS2882 TS7016,
+uptime-kuma,with guide,3,157,79,0.52,36,8,8,false,5,5,5,0,0,0,false,TS2307 TS2875 TS2882 TS7016 host_setup_issue,
+chatwoot,as published,1,339,248,0.85,36,5,5,true,3,2,6,3,3,0,true,TS2882 TS7016 missing_package,
+chatwoot,as published,2,440,285,0.86,41,5,5,false,5,5,11,4,4,0,true,TS2307 TS2875 TS2882 TS7016 host_setup_issue,
+chatwoot,as published,3,477,309,0.97,45,5,5,true,8,2,10,5,5,0,true,TS2882 missing_package,
+chatwoot,with guide,1,295,206,0.82,39,5,5,true,4,3,5,2,2,0,false,TS2307 TS2875 TS2882 TS7016 host_setup_issue,
+chatwoot,with guide,2,267,145,0.65,27,5,5,true,6,4,8,1,1,0,false,TS2307 TS2875 TS2882 TS7006 TS7016 host_setup_issue,
+chatwoot,with guide,3,351,185,0.8,43,5,5,true,7,5,9,3,3,0,false,TS2307 TS2339 TS2875 TS2882 TS7016 host_setup_issue missing_file,
+movies,as published,1,203,115,0.53,32,5,5,true,3,2,8,3,1,0,true,TS2882 crash,crash lock
+movies,as published,2,259,110,0.49,28,5,5,true,4,1,7,3,2,0,true,TS2882,lock
+movies,as published,3,266,170,0.62,34,5,5,true,7,1,9,3,2,0,true,TS2882,lock
+movies,with guide,1,170,57,0.43,25,5,5,true,7,2,7,2,0,0,false,TS2882 crash,crash lock
+movies,with guide,2,187,73,0.54,32,5,5,true,6,1,7,1,0,0,false,crash,crash lock
+movies,with guide,3,130,76,0.41,21,5,5,true,1,0,4,1,0,0,false,,lock
+chat-ui,as published,1,410,229,0.76,35,5,5,true,2,1,10,5,5,0,true,TS2307 TS2882,
+chat-ui,as published,2,609,449,1.05,48,5,5,false,3,3,14,8,8,0,true,TS2307 TS2882 TS7016 host_setup_issue,
+chat-ui,as published,3,337,171,0.77,34,5,5,true,4,1,8,4,4,0,false,TS2882,
+chat-ui,with guide,1,323,160,0.81,35,5,5,true,4,0,8,3,3,0,false,,
+chat-ui,with guide,2,440,143,0.7,36,5,5,true,4,1,10,7,4,0,false,TS2305 TS2307 TS2882,
+chat-ui,with guide,3,326,192,0.81,36,5,5,true,4,1,8,3,3,0,false,TS2882,
+astro-paper,as published,1,193,92,0.61,27,5,5,true,4,0,7,3,0,0,false,,lock
+astro-paper,as published,2,316,207,0.71,37,5,5,true,6,2,9,5,2,0,true,TS2307 TS2604 TS2786 TS2882,lock
+astro-paper,as published,3,382,299,0.7,31,5,5,true,3,1,9,5,0,0,false,TS2307,
+astro-paper,with guide,1,212,75,0.54,30,5,5,true,5,0,8,2,0,0,false,,lock
+astro-paper,with guide,2,203,97,0.64,30,6,6,true,5,1,6,1,0,0,false,TS2307 TS2875 host_setup_issue,
+astro-paper,with guide,3,205,85,0.58,30,5,5,true,6,1,7,2,0,0,false,TS2307 TS2875 host_setup_issue,lock
+obytes,as published,1,566,329,0.95,43,4,4,true,2,1,21,13,6,0,false,TS2882,typescript
+obytes,as published,2,1064,932,0.92,40,4,4,true,6,2,13,9,3,0,false,TS2882,typescript
+obytes,as published,3,300,193,0.73,32,4,3,true,3,1,14,8,2,0,false,TS2882,typescript

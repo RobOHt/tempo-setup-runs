@@ -1,0 +1,10 @@
+{
+  "chatbot/claude-sonnet-5-6-1": {
+    "blankBefore": 200,
+    "why": "This run is older than the logger's habit of keeping each picture. The agent looked at every capture before this point and found it blank, and harness/checks.ts blank reproduces it."
+  },
+  "obytes/claude-sonnet-5-6-2": {
+    "say": "About ten minutes of this run is the agent waiting on a typo of its own, a stray cat with nothing to read. That is not Tempo's doing.",
+    "why": "The agent says so itself at 11:38, after a 597 second gap in the log."
+  }
+}

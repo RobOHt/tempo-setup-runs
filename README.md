@@ -17,6 +17,7 @@ This repository runs that line through Claude Code on 12 open source apps, with 
 - 34 of 36 runs of Tempo's prompt ended with every storyboard rendering, at a median cost of $0.62.
 - The teaser canvas guide only has a React example. In 12 of 15 runs on Vue, Nuxt, Svelte and Astro apps the agent first drew a component as if it were React. Tempo's CLI ships a guide for each of those frameworks, and nothing on the setup path points to them.
 - Adding one sentence that names the guide took the median time to a first storyboard on those five apps from 3 min 1 s to 1 min 25 s, and the failed captures before it from 41 to 12.
+- Right after `tempo init`, a new Expo project cannot render a storyboard on 5 of the 7 Expo releases I tried, including the current one. Two small changes to the generated files fix all of them.
 - 61 of 99 failed captures waited out a 30 second timeout after the page had already reported its error.
 
 The page has the rest, with a tested fix for most of it.
@@ -36,6 +37,8 @@ The page has the rest, with a tested fix for most of it.
 
 ```sh
 npm install
+node harness/checks.ts expo:58   # one new Expo 58 project, about a minute, nothing else to fetch
+
 node harness/prepare.ts          # fetches and installs the 12 apps, about 6 GB
 node harness/checks.ts           # stylesheet, blank, wait, crash, preview, expo, startup
 ```
@@ -49,7 +52,7 @@ Each check copies an app, runs `tempo init`, and prints what happens before and 
 | `wait` | A storyboard that throws at once takes 35 seconds to come back |
 | `crash` | `validate` crashes on a Nuxt project whose canvas host has never started |
 | `preview` | An open preview makes every capture fail on Nuxt |
-| `expo` | A new Expo project cannot render a red box, and an Expo 54 app cannot start |
+| `expo` | New projects on Expo 53 to 59 and one real app, as `tempo init` leaves them and with two changes |
 | `startup` | The Next.js canvas host runs the app's startup hook, which may want a secret |
 
 ## Run the agent

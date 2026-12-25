@@ -2,10 +2,11 @@
 //
 //   node harness/prepare.ts            once, to fetch the apps
 //   node harness/checks.ts [name ...]  stylesheet, blank, wait, crash, preview, expo, startup
+//   node harness/checks.ts expo:58     one Expo release, and this one needs no prepare.ts
 //
 // Every check starts from a fresh copy of the app, runs `tempo init`, and shows
 // what happens before and after one small change to the project's own files.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { BLANK, flatnessOf } from "./blank.ts";
@@ -15,6 +16,7 @@ import type { App, Board } from "./types.ts";
 const ROOT = resolve(import.meta.dirname, "..");
 const RUNS = process.env.RUNS_DIR ?? join(ROOT, "runs");
 const WORK = process.env.CHECKS_DIR ?? join(RUNS, "checks");
+const TARGET = process.env.CHECKS_OUT ?? join(ROOT, "data/checks.json");
 const apps: App[] = JSON.parse(readFileSync(join(ROOT, "harness/apps.json"), "utf8"));
 
 /** One release for every check, installed by Tempo's own script. */
@@ -41,6 +43,7 @@ interface Result {
   outcome: string;
 }
 const results: Result[] = [];
+const saved = (path: string): Result[] => (existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as { results: Result[] }).results : []);
 function report(check: string, app: string, what: string, outcome: string): void {
   results.push({ check, app, what, outcome });
   console.log(`${check.padEnd(11)} ${app.padEnd(13)} ${what.padEnd(46)} ${outcome}`);
@@ -97,7 +100,7 @@ class Project {
   }
 
   /** A canvas with one red box. A stylesheet is imported the way the teaser canvas guide does it. */
-  canvas(stylesheet?: string, body = 'createElement("div", { style: { width: 240, height: 100, background: "red" } }, "box")'): void {
+  canvas(stylesheet?: string, body = 'createElement("div", { style: { width: 240, height: 100, background: "red" } }, "box")', extra: string[] = []): void {
     const folder = "tempo/designs/canvases/check";
     const style = !stylesheet || stylesheet.startsWith("@") ? stylesheet : relative(folder, stylesheet);
     this.write(
@@ -106,6 +109,7 @@ class Project {
         'import { Canvas, Storyboard } from "tempo-sdk/canvas";',
         style && `import "${style}";`,
         'import { createElement } from "react";',
+        ...extra,
         `const Box = () => { ${body.startsWith("throw") ? body : `return ${body}`}; };`,
         "export default function Check() {",
         '  return <Canvas name="Check"><Storyboard id="box" name="Box" component={Box} layout={{ x: 0, y: 0 }} /></Canvas>;',
@@ -219,35 +223,71 @@ function preview(): void {
   report("preview", "movies", "capture, preview closed again", project.capture());
 }
 
-/** Two separate problems. New projects need package exports, older ones an older TypeScript. */
-function expo(): void {
-  const edit = (project: Project, file: string, from: string, to: string) => {
-    const path = join(project.dir, file);
-    const text = readFileSync(path, "utf8");
-    if (!text.includes(from)) throw new Error(`${file} no longer contains ${from}`);
-    writeFileSync(path, text.replace(from, to));
-  };
-  const typescript = (project: Project) =>
-    (JSON.parse(readFileSync(join(project.dir, "tempo/package.json"), "utf8")) as { devDependencies: Record<string, string> }).devDependencies.typescript;
+/** Every Expo release from 53 on, as its own new project, and one real app. */
+const EXPO = ["53", "54", "55", "56", "57", "58", "59", "obytes"];
 
-  const fresh = new Project("new-expo-app", "expo", {
-    command: ["npx", "--yes", "create-expo-app@latest", "--yes"],
-    expect: { host: "expo", ui: "react", appDir: "." },
+/** Expo 58 and later import a file that exists only in that package's `exports`. */
+const LOG_BOX = `
+const resolve = config.resolver.resolveRequest;
+config.resolver.resolveRequest = (context, name, platform) =>
+  name.startsWith("@expo/log-box/")
+    ? context.resolveRequest({ ...context, unstable_enablePackageExports: true }, name, platform)
+    : resolve(context, name, platform);
+`;
+const STORE = ['import { create } from "zustand";', 'import { devtools } from "zustand/middleware";', "const useCount = create()(devtools(() => ({ count: 42 })));"];
+
+/** Runs each Expo project in a process of its own, because one takes a minute or two. */
+async function expo(): Promise<void> {
+  const parts = EXPO.map(async (which) => {
+    const out = join(WORK, `expo-${which}.json`);
+    rmSync(out, { force: true });
+    const child = spawn(process.execPath, [import.meta.filename, `expo:${which}`], { env: { ...process.env, CHECKS_OUT: out }, stdio: "inherit" });
+    const code = await new Promise((done) => child.on("close", done));
+    if (code !== 0) throw new Error(`expo:${which} stopped with ${code}`);
+    return saved(out);
   });
-  const { dependencies } = JSON.parse(readFileSync(join(fresh.dir, "package.json"), "utf8")) as { dependencies: Record<string, string> };
-  fresh.canvas();
-  report("expo", "new-expo-app", `expo ${dependencies.expo}, as tempo init wrote it`, fresh.capture());
-  edit(fresh, "tempo/metro.config.js", "unstable_enablePackageExports = false", "unstable_enablePackageExports = true");
-  report("expo", "new-expo-app", "package exports on in tempo/metro.config.js", fresh.capture());
-  fresh.stop();
+  results.push(...(await Promise.all(parts)).flat());
+}
 
-  const older = new Project("obytes", "expo");
-  older.canvas();
-  const pinned = typescript(older);
-  report("expo", "obytes", `expo 54, typescript ${pinned} from tempo init`, older.capture());
-  edit(older, "tempo/package.json", `"typescript": "${pinned}"`, '"typescript": "~5.9.3"');
-  report("expo", "obytes", "expo 54, typescript ~5.9.3", older.capture());
-  older.stop();
+function expoProject(which: string): void {
+  const created = which !== "obytes";
+  const id = created ? `expo-${which}` : which;
+  const project = created
+    ? new Project(id, "expo", {
+        command: ["npx", "--yes", "create-expo-app@latest", "--yes", "--template", `default@sdk-${which}`],
+        expect: { host: "expo", ui: "react", appDir: "." },
+      })
+    : new Project(id, "expo");
+  if (created) spawnSync("npm", ["install", "--silent", "--no-audit", "--no-fund", "zustand@5"], { cwd: project.dir, env: project.env });
+  const paths = { metro: join(project.dir, "tempo/metro.config.js"), pkg: join(project.dir, "tempo/package.json") };
+  const written = { metro: readFileSync(paths.metro, "utf8"), pkg: readFileSync(paths.pkg, "utf8") };
+  const pin = /"typescript": "([^"]+)"/.exec(written.pkg)?.[1];
+  const off = "unstable_enablePackageExports = false";
+  if (!pin || !written.metro.includes(off) || !written.metro.includes("module.exports = config;")) throw new Error(`${id}: tempo init writes something else now`);
+  /** Metro's cache does not know about its own config, so every setup gets a cache of its own. */
+  const setup = (metro: string, typescript: string): NodeJS.ProcessEnv => {
+    project.stop();
+    writeFileSync(paths.metro, metro);
+    writeFileSync(paths.pkg, written.pkg.replace(`"typescript": "${pin}"`, `"typescript": "${typescript}"`));
+    const TMPDIR = join(WORK, "tmp", `${id}-${Date.now()}`);
+    mkdirSync(TMPDIR, { recursive: true });
+    return { TMPDIR };
+  };
+  const version = (JSON.parse(readFileSync(join(project.dir, "node_modules/expo/package.json"), "utf8")) as { version: string }).version;
+  const store = () => project.canvas(undefined, 'createElement("div", { style: { width: 240, height: 100, background: "red" } }, String(useCount((state) => state.count)))', STORE);
+
+  project.canvas();
+  let env = setup(written.metro, pin);
+  report("expo", id, `expo ${version}, as tempo init wrote it`, project.capture(env));
+
+  env = setup(written.metro.replace("module.exports = config;", `${LOG_BOX}\nmodule.exports = config;`), "~5.9.3");
+  report("expo", id, "exports on for @expo/log-box, typescript ~5.9.3", project.capture(env));
+  store();
+  report("expo", id, "the same, with a zustand store", project.capture(env));
+
+  env = setup(written.metro.replace(off, "unstable_enablePackageExports = true"), "~5.9.3");
+  report("expo", id, "exports on for everything, with a zustand store", project.capture(env));
+  project.stop();
 }
 
 /** The Next.js host runs the app's own startup hook, which can need secrets. */
@@ -259,14 +299,13 @@ function startup(): void {
   project.stop();
 }
 
-const checks: Record<string, () => void> = { stylesheet, blank, wait, crash, preview, expo, startup };
+const checks: Record<string, () => void | Promise<void>> = { stylesheet, blank, wait, crash, preview, expo, startup };
+for (const which of EXPO) checks[`expo:${which}`] = () => expoProject(which);
 const chosen = process.argv.slice(2);
-for (const name of chosen.length ? chosen : Object.keys(checks)) {
+for (const name of chosen.length ? chosen : Object.keys(checks).filter((key) => !key.includes(":"))) {
   if (!checks[name]) throw new Error(`No check called ${name}. There is ${Object.keys(checks).join(", ")}.`);
-  checks[name]();
+  await checks[name]();
 }
-mkdirSync(join(ROOT, "data"), { recursive: true });
-const target = process.env.CHECKS_OUT ?? join(ROOT, "data/checks.json");
-const earlier: Result[] = existsSync(target) ? (JSON.parse(readFileSync(target, "utf8")) as { results: Result[] }).results : [];
+mkdirSync(dirname(TARGET), { recursive: true });
 const ran = new Set(results.map((result) => result.check));
-writeFileSync(target, `${JSON.stringify({ tempo: TEMPO_VERSION, results: [...earlier.filter((result) => !ran.has(result.check)), ...results] }, null, 2)}\n`);
+writeFileSync(TARGET, `${JSON.stringify({ tempo: TEMPO_VERSION, results: [...saved(TARGET).filter((result) => !ran.has(result.check)), ...results] }, null, 2)}\n`);

@@ -29,6 +29,11 @@ export function App() {
     document.title = route ? `${route.app.name}, Tempo setup runs` : "Tempo setup runs";
     if (open) window.scrollTo(0, 0);
   }, [open]);
+  // A link like #expo goes to that finding, which is not in the page yet when the browser looks for it.
+  const finding = route ? "" : (/^#([a-z]+)$/.exec(window.location.hash)?.[1] ?? "");
+  useEffect(() => {
+    if (finding) void document.fonts.ready.then(() => document.getElementById(finding)?.scrollIntoView());
+  }, [finding]);
   return route ? <RunView app={route.app} run={route.run} href={href} /> : <Home />;
 }
 

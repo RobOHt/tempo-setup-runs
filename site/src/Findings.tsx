@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import checks from "../../data/checks.json";
 import type { AppCard, RunCard } from "../../harness/types.ts";
 import { duration, hinted, median, plain } from "./data.ts";
 
@@ -35,9 +36,28 @@ function Bars({ title, rows, unit }: { title: string; rows: { label: string; val
   );
 }
 
-function Finding({ title, count, children }: { title: string; count: string; children: ReactNode }) {
+/** What `harness/checks.ts expo` printed, one row for each Expo release. */
+const expo = Object.values(
+  checks.results
+    .filter(({ check, app }) => check === "expo" && app.startsWith("expo-"))
+    .reduce<Record<string, { sdk: string; version: string; asWritten: string; fixed: string; store: string; all: string }>>((rows, { app, what, outcome }) => {
+      const row = (rows[app] ??= { sdk: app.replace("expo-", ""), version: "", asWritten: "", fixed: "", store: "", all: "" });
+      if (what.endsWith("as tempo init wrote it")) {
+        row.version = /\d+\.\d+\.\d+/.exec(what)?.[0] ?? "";
+        row.asWritten = outcome;
+      } else if (what.startsWith("exports on for @expo/log-box")) row.fixed = outcome;
+      else if (what === "the same, with a zustand store") row.store = outcome;
+      else row.all = outcome;
+      return rows;
+    }, {}),
+).sort((a, b) => Number(a.sdk) - Number(b.sdk));
+const painted = (outcome: string) => outcome === "exit 0, painted";
+/** Names like "53, 54 and 55". */
+const listed = (rows: { sdk: string }[]) => rows.map(({ sdk }) => sdk).join(", ").replace(/, (\d+)$/, " and $1");
+
+function Finding({ id, title, count, children }: { id: string; title: string; count: string; children: ReactNode }) {
   return (
-    <article>
+    <article id={id}>
       <header>
         <h3>{title}</h3>
         <p>{count}</p>
@@ -61,6 +81,7 @@ export function Findings() {
       <h2>What got in the way</h2>
 
       <Finding
+        id="frameworks"
         title="Outside React, the only example is still React"
         count={`Tripped ${having(other, (run) => run.drawnAsReact)} of ${other.length} runs on Vue, Nuxt, Svelte and Astro apps`}
       >
@@ -102,31 +123,74 @@ export function Findings() {
         </p>
       </Finding>
 
-      <Finding title="A failed capture takes half a minute to say so" count={`${waited} of ${failedShots} failed captures, ${share}% of all the time the agents spent`}>
+      <Finding id="timeout" title="A failed capture takes half a minute to say so" count={`${waited} of ${failedShots} failed captures, ${share}% of all the time the agents spent`}>
         <p>
           When a storyboard throws, the page reports it at once. The screenshot command waits out a 30 second timeout first and then
           prints that same error. A storyboard that renders takes 5 seconds to capture. One that throws on its first render takes 35.
         </p>
         <p>
-          When the storyboard has already thrown or failed to load, there is nothing left to wait for. Stopping there would hand most of
-          that time back on every framework.
+          Some errors do clear by themselves, for example when Vite reloads after bundling a new package. A few seconds of grace after the
+          first error would cover that and still hand most of the time back.
         </p>
       </Finding>
 
-      <Finding title="A new Expo project cannot render anything" count="Every storyboard, on a project made today">
+      <Finding
+        id="expo"
+        title="A new Expo project cannot render a storyboard"
+        count={`${expo.filter((row) => !painted(row.asWritten)).length} of the ${expo.length} Expo releases I tried fail right after tempo init, today's default among them`}
+      >
         <p>
-          The <code>tempo/metro.config.js</code> that <code>tempo init</code> writes turns package exports off. Expo's own runtime now
-          needs them, so on a brand new project even a red box fails. Turning them back on is enough.
+          I made a new project with <code>create-expo-app</code> for each release, ran <code>tempo init</code> and captured one red box.
+          On December 25, 2026, Expo 58 is the current release and 59 is a preview. The failures have two causes.
         </p>
-        <pre><code>config.resolver.unstable_enablePackageExports = true;</code></pre>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Expo</th>
+              <th scope="col">After tempo init</th>
+              <th scope="col">With both changes below</th>
+            </tr>
+          </thead>
+          <tbody>
+            {expo.map((row) => (
+              <tr key={row.sdk}>
+                <th scope="row">{row.version}</th>
+                <td className={painted(row.asWritten) ? undefined : "bad"}>
+                  {painted(row.asWritten) ? "Renders" : row.asWritten.includes("did not start") ? "Canvas host does not start" : "Error 500 from Metro"}
+                </td>
+                <td className={painted(row.fixed) && painted(row.store) ? undefined : "bad"}>{painted(row.fixed) && painted(row.store) ? "Renders" : "Fails"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
         <p>
-          The Expo app in these runs is older and hits something else first. <code>tempo init</code> gives it TypeScript 7.1.1-rc, which
-          Expo 54's command line cannot read, and <code>~5.9.3</code> gets past that. In one of its three runs the host then stopped
-          partway through capturing the whole canvas, every time, though each storyboard rendered alone. I have not found the cause.
+          <b>Before Expo 56 it is TypeScript.</b> <code>tempo init</code> pins 7.1.1-rc in <code>tempo/package.json</code>. Expo's command line still
+          calls the older TypeScript API and stops with <code>Cannot read properties of undefined (reading 'getCurrentDirectory')</code>.
+          With <code>~5.9.3</code> or <code>~6.0.3</code> it starts.
+        </p>
+        <p>
+          <b>From Expo 58 it is one import.</b> <code>@expo/metro-runtime</code> now loads <code>@expo/log-box/LogBox</code>, a path that exists only in that package's{" "}
+          <code>exports</code>. The <code>tempo/metro.config.js</code> that <code>tempo init</code> writes turns those off, and says why. On the
+          web some packages ship code there that a canvas cannot run, such as <code>zustand/middleware</code>. That still holds. With exports
+          on for everything, a store like that breaks on Expo {listed(expo.filter((row) => !painted(row.all)))}. Turning them on for this one
+          package avoids it. These lines go just above the last line of that file.
+        </p>
+        <pre><code>{`const resolve = config.resolver.resolveRequest;
+config.resolver.resolveRequest = (context, name, platform) =>
+  name.startsWith("@expo/log-box/")
+    ? context.resolveRequest(
+        { ...context, unstable_enablePackageExports: true },
+        name,
+        platform,
+      )
+    : resolve(context, name, platform);`}</code></pre>
+        <p>
+          The Expo app in the runs above is on Expo 54, so it hit the TypeScript problem each time. In one of its three runs the host then
+          stopped partway through capturing the whole canvas, though each storyboard rendered alone. I have not found that cause.
         </p>
       </Finding>
 
-      <Finding title="The guide's own example does not pass validate" count={`${css.length} of ${plain.length} runs`}>
+      <Finding id="stylesheet" title="The guide's own example does not pass validate" count={`${css.length} of ${plain.length} runs`}>
         <p>
           The teaser canvas guide has the agent import the app's stylesheet on line two of the canvas. <code>tempo canvas validate</code> then
           exits 1 with a type error on that line, TS2882, and the guide asks for exit 0 and no type errors before moving on. The{" "}
@@ -140,7 +204,7 @@ export function Findings() {
         <pre><code>{`declare module "*.css";\ndeclare module "*.scss";`}</code></pre>
       </Finding>
 
-      <Finding title="On one app every storyboard came back blank" count={`${having(chatbot, (run) => run.calls.some((call) => call.blank > 0))} of ${chatbot.length} runs on Vercel's chatbot, one of which gave up`}>
+      <Finding id="blank" title="On one app every storyboard came back blank" count={`${having(chatbot, (run) => run.calls.some((call) => call.blank > 0))} of ${chatbot.length} runs on Vercel's chatbot, one of which gave up`}>
         <p>
           The screenshot command exits 0 and returns a picture of the right size with nothing on it. Two agents worked out why. The
           third never did. It told the user the teaser was not working yet and offered to draft a report to Tempo.
@@ -153,11 +217,12 @@ export function Findings() {
         <pre><code>{"html, body { overflow: visible !important; }"}</code></pre>
       </Finding>
 
-      <Finding title="On Nuxt, the open preview blocks the next capture" count={`${having(movies, (run) => run.signs.includes("lock"))} of ${movies.length} runs on Nuxt Movies`}>
+      <Finding id="nuxt" title="On Nuxt, the open preview blocks the next capture" count={`${having(movies, (run) => run.signs.includes("lock"))} of ${movies.length} runs on Nuxt Movies`}>
         <p>
           The guide has the agent open the live preview after the first storyboard and keep capturing new ones. Nuxt allows one dev server
-          per folder and the preview already has it, so each capture after that fails until the agent closes the preview. Setting{" "}
-          <code>NUXT_IGNORE_LOCK=1</code> gets both working at once.
+          per folder and the preview already has it, so each capture after that fails. Tempo's message says to close the other session, and
+          that works. Setting <code>NUXT_IGNORE_LOCK=1</code> also let both run in my test, but then two servers share one build folder.
+          Capturing through the server that is already running would avoid the choice.
         </p>
         <p>
           Astro refused a second server the same way in {having(astro, (run) => run.signs.includes("lock"))} of its {astro.length} runs, but

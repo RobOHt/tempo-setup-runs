@@ -106,6 +106,15 @@ await step("the canvas works from the keyboard", async () => {
   await page.locator(".run h1").waitFor();
 });
 
+await step("a link to a finding opens at that finding, with every Expo release in its table", async () => {
+  const linked = await open("/#expo", desk);
+  await linked.waitForFunction(() => Math.abs(document.getElementById("expo")?.getBoundingClientRect().top ?? 999) < 60);
+  assert.equal(await linked.locator("#expo tbody tr").count(), 7);
+  assert.equal(await linked.locator("#expo td.bad").count(), 5);
+  await shot(linked, "expo");
+  await linked.close();
+});
+
 await step("nothing runs off the side at 360, 390, 768 and 1024 pixels", async () => {
   for (const width of [360, 390, 768, 1024]) {
     const narrow = await open("/", { viewport: { width, height: 800 } });

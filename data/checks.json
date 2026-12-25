@@ -170,30 +170,6 @@
       "outcome": "exit 0, painted"
     },
     {
-      "check": "expo",
-      "app": "new-expo-app",
-      "what": "expo ~58.1.5, as tempo init wrote it",
-      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 30622ms. The page reported: 500 http://localhost:50403/index.bundle?platform=web&dev=true&hot=false&lazy=true&tra"
-    },
-    {
-      "check": "expo",
-      "app": "new-expo-app",
-      "what": "package exports on in tempo/metro.config.js",
-      "outcome": "exit 0, painted"
-    },
-    {
-      "check": "expo",
-      "app": "obytes",
-      "what": "expo 54, typescript 7.1.1-rc from tempo init",
-      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Tempo host dev server exited before readiness (code 1) Process output: Starting project at ./te"
-    },
-    {
-      "check": "expo",
-      "app": "obytes",
-      "what": "expo 54, typescript ~5.9.3",
-      "outcome": "exit 0, painted"
-    },
-    {
       "check": "startup",
       "app": "umami",
       "what": "no APP_SECRET set",
@@ -204,6 +180,198 @@
       "app": "umami",
       "what": "any APP_SECRET",
       "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-53",
+      "what": "expo 53.0.27, as tempo init wrote it",
+      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Tempo host dev server exited before readiness (code 1) Process output: Starting project at ./te"
+    },
+    {
+      "check": "expo",
+      "app": "expo-53",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-53",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-53",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 31051ms. The page reported: SyntaxError: Cannot use 'import.meta' outside a module"
+    },
+    {
+      "check": "expo",
+      "app": "expo-54",
+      "what": "expo 54.0.38, as tempo init wrote it",
+      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Tempo host dev server exited before readiness (code 1) Process output: Starting project at ./te"
+    },
+    {
+      "check": "expo",
+      "app": "expo-54",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-54",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-54",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 31021ms. The page reported: SyntaxError: Cannot use 'import.meta' outside a module"
+    },
+    {
+      "check": "expo",
+      "app": "expo-55",
+      "what": "expo 55.0.32, as tempo init wrote it",
+      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Tempo host dev server exited before readiness (code 1) Process output: Starting project at ./te"
+    },
+    {
+      "check": "expo",
+      "app": "expo-55",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-55",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-55",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 30998ms. The page reported: SyntaxError: Cannot use 'import.meta' outside a module"
+    },
+    {
+      "check": "expo",
+      "app": "expo-56",
+      "what": "expo 56.0.24, as tempo init wrote it",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-56",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-56",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-56",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-57",
+      "what": "expo 57.0.34, as tempo init wrote it",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-57",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-57",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-57",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-58",
+      "what": "expo 58.1.5, as tempo init wrote it",
+      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 30969ms. The page reported: 500 http://localhost:63901/index.bundle?platform=web&dev=true&hot=false&lazy=true&tra"
+    },
+    {
+      "check": "expo",
+      "app": "expo-58",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-58",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-58",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-59",
+      "what": "expo 59.0.7, as tempo init wrote it",
+      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 30972ms. The page reported: 500 http://localhost:63910/index.bundle?platform=web&dev=true&hot=false&lazy=true&tra"
+    },
+    {
+      "check": "expo",
+      "app": "expo-59",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-59",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "expo-59",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "obytes",
+      "what": "expo 54.0.32, as tempo init wrote it",
+      "outcome": "exit 1, the canvas host did not start: tempobook devserver failed to become ready: Tempo host dev server exited before readiness (code 1) Process output: Starting project at ./te"
+    },
+    {
+      "check": "expo",
+      "app": "obytes",
+      "what": "exports on for @expo/log-box, typescript ~5.9.3",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "obytes",
+      "what": "the same, with a zustand store",
+      "outcome": "exit 0, painted"
+    },
+    {
+      "check": "expo",
+      "app": "obytes",
+      "what": "exports on for everything, with a zustand store",
+      "outcome": "exit 1, settle.target: Timeout 30000ms of polling exceeded after 31013ms. The page reported: SyntaxError: Cannot use 'import.meta' outside a module"
     }
   ]
 }

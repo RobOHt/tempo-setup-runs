@@ -110,7 +110,8 @@ export interface RunSummary {
   firstBoard: number | null;
   firstValidate: { exit: number | null; problems: string[] } | null;
   validates: { total: number; failed: number };
-  screenshots: { total: number; failed: number; waited: number };
+  /** `waited` sat out a 30 second timeout, `notServed` did so after a 404 or 500 for the page or one of its files. */
+  screenshots: { total: number; failed: number; waited: number; notServed: number };
   problems: string[];
   /** Findings this run ran into: lock, typescript, startup, crash. */
   signs: string[];

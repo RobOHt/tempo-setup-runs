@@ -98,6 +98,8 @@ export function Stage({ frames, label, onOpen, children }: Props) {
     if (!element.matches(":focus-visible") || !size.width) return;
     setMoved(true);
     setView(fitView({ x: frame.x, y: frame.y, width: frame.width, height: frame.height }, size, 56));
+    // The browser scrolls the page to where the frame was a moment ago. Bring the canvas back.
+    requestAnimationFrame(() => box.current?.scrollIntoView({ block: "nearest" }));
   }
 
   return (

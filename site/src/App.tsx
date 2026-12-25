@@ -105,7 +105,7 @@ function Home() {
       </main>
       <footer>
         <p>
-          Made by Robin Zhong in Waterloo, Ontario. I am not affiliated with Tempo. <a href="https://github.com/RobOHt/tempo-setup-runs">Code and raw data</a>
+          Made by Robin Zhong in Waterloo, Ontario. I am not affiliated with Tempo. <a href="https://github.com/RobOHt/tempo-setup-runs">Code and data</a>
         </p>
       </footer>
     </>

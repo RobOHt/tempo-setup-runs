@@ -59,7 +59,8 @@
     "screenshots": {
      "total": 4,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -273,7 +274,8 @@
     "screenshots": {
      "total": 3,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -483,7 +485,8 @@
     "screenshots": {
      "total": 1,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -672,7 +675,8 @@
     "screenshots": {
      "total": 8,
      "failed": 2,
-     "waited": 2
+     "waited": 2,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -956,7 +960,8 @@
     "screenshots": {
      "total": 12,
      "failed": 4,
-     "waited": 3
+     "waited": 4,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -1273,7 +1278,8 @@
     "screenshots": {
      "total": 7,
      "failed": 1,
-     "waited": 1
+     "waited": 1,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -1530,7 +1536,8 @@
     "screenshots": {
      "total": 8,
      "failed": 2,
-     "waited": 2
+     "waited": 2,
+     "notServed": 2
     },
     "firstValidate": {
      "exit": 1,
@@ -1808,7 +1815,8 @@
     "screenshots": {
      "total": 6,
      "failed": 1,
-     "waited": 1
+     "waited": 1,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -2066,7 +2074,8 @@
     "screenshots": {
      "total": 7,
      "failed": 1,
-     "waited": 1
+     "waited": 1,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -2287,7 +2296,8 @@
     "screenshots": {
      "total": 2,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -2441,7 +2451,8 @@
     "screenshots": {
      "total": 4,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -2615,7 +2626,8 @@
     "screenshots": {
      "total": 5,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -2876,7 +2888,8 @@
     "screenshots": {
      "total": 8,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 0,
@@ -3186,7 +3199,8 @@
     "screenshots": {
      "total": 12,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -3502,7 +3516,8 @@
     "screenshots": {
      "total": 10,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -3845,7 +3860,8 @@
     "screenshots": {
      "total": 3,
      "failed": 1,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 0,
@@ -4022,7 +4038,8 @@
     "screenshots": {
      "total": 6,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 0,
@@ -4303,7 +4320,8 @@
     "screenshots": {
      "total": 8,
      "failed": 1,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -4585,7 +4603,8 @@
     "screenshots": {
      "total": 7,
      "failed": 3,
-     "waited": 2
+     "waited": 2,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -4836,7 +4855,8 @@
     "screenshots": {
      "total": 5,
      "failed": 1,
-     "waited": 1
+     "waited": 1,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -5080,7 +5100,8 @@
     "screenshots": {
      "total": 4,
      "failed": 1,
-     "waited": 1
+     "waited": 1,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -5331,7 +5352,8 @@
     "screenshots": {
      "total": 8,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -5657,7 +5679,8 @@
     "screenshots": {
      "total": 4,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -5901,7 +5924,8 @@
     "screenshots": {
      "total": 5,
      "failed": 0,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -6210,7 +6234,8 @@
     "screenshots": {
      "total": 6,
      "failed": 3,
-     "waited": 3
+     "waited": 3,
+     "notServed": 1
     },
     "firstValidate": {
      "exit": 1,
@@ -6488,7 +6513,8 @@
     "screenshots": {
      "total": 11,
      "failed": 4,
-     "waited": 4
+     "waited": 4,
+     "notServed": 3
     },
     "firstValidate": {
      "exit": 1,
@@ -6833,7 +6859,8 @@
     "screenshots": {
      "total": 10,
      "failed": 5,
-     "waited": 5
+     "waited": 5,
+     "notServed": 3
     },
     "firstValidate": {
      "exit": 1,
@@ -7220,7 +7247,8 @@
     "screenshots": {
      "total": 5,
      "failed": 2,
-     "waited": 2
+     "waited": 2,
+     "notServed": 2
     },
     "firstValidate": {
      "exit": 1,
@@ -7533,7 +7561,8 @@
     "screenshots": {
      "total": 8,
      "failed": 1,
-     "waited": 1
+     "waited": 1,
+     "notServed": 1
     },
     "firstValidate": {
      "exit": 1,
@@ -7855,7 +7884,8 @@
     "screenshots": {
      "total": 9,
      "failed": 3,
-     "waited": 3
+     "waited": 3,
+     "notServed": 3
     },
     "firstValidate": {
      "exit": 1,
@@ -8205,7 +8235,8 @@
     "screenshots": {
      "total": 8,
      "failed": 3,
-     "waited": 1
+     "waited": 1,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -8467,7 +8498,8 @@
     "screenshots": {
      "total": 7,
      "failed": 3,
-     "waited": 2
+     "waited": 2,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -8727,7 +8759,8 @@
     "screenshots": {
      "total": 9,
      "failed": 3,
-     "waited": 2
+     "waited": 2,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -9035,7 +9068,8 @@
     "screenshots": {
      "total": 7,
      "failed": 2,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -9329,7 +9363,8 @@
     "screenshots": {
      "total": 7,
      "failed": 1,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -9662,7 +9697,8 @@
     "screenshots": {
      "total": 4,
      "failed": 1,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 0,
@@ -9913,7 +9949,8 @@
     "screenshots": {
      "total": 10,
      "failed": 5,
-     "waited": 5
+     "waited": 5,
+     "notServed": 4
     },
     "firstValidate": {
      "exit": 1,
@@ -10277,7 +10314,8 @@
     "screenshots": {
      "total": 14,
      "failed": 8,
-     "waited": 8
+     "waited": 8,
+     "notServed": 4
     },
     "firstValidate": {
      "exit": 1,
@@ -10693,7 +10731,8 @@
     "screenshots": {
      "total": 8,
      "failed": 4,
-     "waited": 4
+     "waited": 4,
+     "notServed": 4
     },
     "firstValidate": {
      "exit": 1,
@@ -11007,7 +11046,8 @@
     "screenshots": {
      "total": 8,
      "failed": 3,
-     "waited": 3
+     "waited": 3,
+     "notServed": 3
     },
     "firstValidate": {
      "exit": 0,
@@ -11389,7 +11429,8 @@
     "screenshots": {
      "total": 10,
      "failed": 7,
-     "waited": 4
+     "waited": 7,
+     "notServed": 7
     },
     "firstValidate": {
      "exit": 1,
@@ -11795,7 +11836,8 @@
     "screenshots": {
      "total": 8,
      "failed": 3,
-     "waited": 3
+     "waited": 3,
+     "notServed": 3
     },
     "firstValidate": {
      "exit": 1,
@@ -12280,7 +12322,8 @@
     "screenshots": {
      "total": 7,
      "failed": 3,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 0,
@@ -12564,7 +12607,8 @@
     "screenshots": {
      "total": 9,
      "failed": 5,
-     "waited": 2
+     "waited": 2,
+     "notServed": 1
     },
     "firstValidate": {
      "exit": 1,
@@ -12968,7 +13012,8 @@
     "screenshots": {
      "total": 9,
      "failed": 5,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -13286,7 +13331,8 @@
     "screenshots": {
      "total": 8,
      "failed": 2,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 0,
@@ -13618,7 +13664,8 @@
     "screenshots": {
      "total": 6,
      "failed": 1,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -13957,7 +14004,8 @@
     "screenshots": {
      "total": 7,
      "failed": 2,
-     "waited": 0
+     "waited": 0,
+     "notServed": 0
     },
     "firstValidate": {
      "exit": 1,
@@ -14300,7 +14348,8 @@
     "screenshots": {
      "total": 21,
      "failed": 13,
-     "waited": 6
+     "waited": 6,
+     "notServed": 4
     },
     "firstValidate": {
      "exit": 1,
@@ -14680,7 +14729,8 @@
     "screenshots": {
      "total": 13,
      "failed": 9,
-     "waited": 3
+     "waited": 4,
+     "notServed": 4
     },
     "firstValidate": {
      "exit": 0,
@@ -15018,7 +15068,8 @@
     "screenshots": {
      "total": 14,
      "failed": 8,
-     "waited": 2
+     "waited": 2,
+     "notServed": 2
     },
     "firstValidate": {
      "exit": 1,

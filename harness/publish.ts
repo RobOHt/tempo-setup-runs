@@ -51,6 +51,10 @@ function assemble(score: Score, target: string): { png: string; width: number; h
   return { png: target, width, height };
 }
 
+/** A picture is where the scorer put it, or in the same place inside a run that has been moved since. */
+const find = (path: string | undefined, dir: string): string | undefined =>
+  path && [path, join(dir, "shots", path.split("/shots/").at(-1) ?? "")].find((place) => existsSync(place));
+
 for (const folder of ["runs", "data"]) {
   rmSync(join(PUBLIC, folder), { recursive: true, force: true });
   mkdirSync(join(PUBLIC, folder), { recursive: true });
@@ -68,9 +72,12 @@ const cards: AppCard[] = apps.map((app) => ({
     .filter((run) => run.app === app.id)
     .map((run): RunCard => {
       const name = `${app.id}-${run.hint ? "hint-" : ""}${run.rep}`;
-      const score = json<Score>(join(RUNS, "results", app.id, run.run, "score.json"));
-      const own = score.screenshot?.result?.composite;
-      const whole = own?.png && existsSync(own.png) ? own : assemble(score, join(RUNS, "results", app.id, run.run, "assembled.png"));
+      const dir = join(RUNS, "results", app.id, run.run);
+      const score = json<Score>(join(dir, "score.json"));
+      for (const board of score.screenshot?.result?.results ?? []) board.png = find(board.png, dir);
+      const composite = score.screenshot?.result?.composite;
+      const own = composite && { ...composite, png: find(composite.png, dir) };
+      const whole = own?.png ? own : assemble(score, join(dir, "assembled.png"));
       let small: Picture | null = null;
       let large: Picture | null = null;
       if (whole?.png && whole.width && whole.height) {
@@ -127,6 +134,7 @@ const columns: [string, (run: RunSummary) => string | number | boolean | null][]
   ["capture_calls", (run) => run.screenshots.total],
   ["capture_failed", (run) => run.screenshots.failed],
   ["capture_waited_30s", (run) => run.screenshots.waited],
+  ["capture_waited_after_404_or_500", (run) => run.screenshots.notServed],
   ["blank_pictures", (run) => run.tempo.reduce((sum, call) => sum + call.blank.length, 0)],
   ["drawn_as_react_first", (run) => run.drawnAsReact],
   ["validate_problems", (run) => run.problems.join(" ")],

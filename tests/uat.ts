@@ -106,11 +106,30 @@ await step("the canvas works from the keyboard", async () => {
   await page.locator(".run h1").waitFor();
 });
 
+await step("every canvas can be seen when the keyboard reaches it", async () => {
+  await page.goto(`${url}/#/`);
+  await page.reload({ waitUntil: "networkidle" });
+  for (let index = 0; index < 12; index++) {
+    // A real key press. A call to focus() from a script scrolls the page in a way no reader would see.
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(120);
+    const seen = await page.locator(":focus").evaluate((element) => {
+      const a = element.getBoundingClientRect();
+      const b = element.closest(".stage")!.getBoundingClientRect();
+      const width = Math.min(a.right, b.right, innerWidth) - Math.max(a.left, b.left, 0);
+      const height = Math.min(a.bottom, b.bottom, innerHeight) - Math.max(a.top, b.top, 0);
+      return (Math.max(0, width) * Math.max(0, height)) / (a.width * a.height);
+    });
+    assert.ok(seen > 0.95, `canvas ${index + 1} is ${Math.round(seen * 100)}% visible`);
+  }
+});
+
 await step("a link to a finding opens at that finding, with every Expo release in its table", async () => {
   const linked = await open("/#expo", desk);
   await linked.waitForFunction(() => Math.abs(document.getElementById("expo")?.getBoundingClientRect().top ?? 999) < 60);
   assert.equal(await linked.locator("#expo tbody tr").count(), 7);
-  assert.equal(await linked.locator("#expo td.bad").count(), 5);
+  assert.equal(await linked.locator("#expo td.bad").count(), 5 + 7);
+  assert.equal(await linked.locator("#expo tbody td:last-child", { hasText: "Renders" }).count(), 7);
   await shot(linked, "expo");
   await linked.close();
 });

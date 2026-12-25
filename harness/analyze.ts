@@ -37,6 +37,7 @@ interface StreamEvent {
     subtype?: string;
     model?: string;
     claude_code_version?: string;
+    cwd?: string;
     parent_tool_use_id?: string | null;
     message?: { content: Content[] | string };
     num_turns?: number;
@@ -78,6 +79,14 @@ export function validateProblems(call: TempoCall): string[] {
   for (const match of canvasPart.matchAll(/\bTS(\d{4,5})\b/g)) found.add(`TS${match[1]}`);
   for (const match of call.stdout.matchAll(/^\s*([a-z]+(?:_[a-z]+)+): /gm)) found.add(match[1]);
   return [...found];
+}
+
+/** The page had already reported an error, and the command sat out its 30 seconds all the same. */
+export function waitedOut(call: TempoCall): "no" | "threw" | "not served" {
+  // With --json the error is on stdout. Without it, only stdout says what the page reported.
+  const reported = /Timeout [\s\S]*?The page reported:?\s*([\s\S]*)/.exec(`${call.stdout}\n${call.stderr}`)?.[1];
+  if (call.code === 0 || call.ms < 30_000 || reported === undefined) return "no";
+  return /^(?:404|500) http/.test(reported) ? "not served" : "threw";
 }
 
 /** Boards a screenshot call returned, and the error text of any that failed. */
@@ -167,11 +176,12 @@ function toolLabel(name: string, input: Record<string, unknown>, repo: string): 
 
 function summarize(app: App, run: string): RunSummary {
   const dir = join(RUNS, "results", app.id, run);
-  const repo = join(dir, app.id);
   const meta = json<RunMeta>(join(dir, "meta.json"));
   const score = json<Score>(join(dir, "score.json"));
   const calls = lines<TempoCall>(join(dir, "tempo.jsonl"));
   const stream = lines<StreamEvent>(join(dir, "stream.jsonl"));
+  // The logs name the folder the run was made in, wherever it has been moved since.
+  const repo = stream.find(({ event }) => event.type === "system" && event.subtype === "init")?.event.cwd ?? join(dir, app.id);
   const at = (time: number) => Math.max(0, Math.round((time - meta.started) / 100) / 10);
 
   const steps: Step[] = [];
@@ -235,6 +245,7 @@ function summarize(app: App, run: string): RunSummary {
 
   const validates = tempo.filter((call) => call.kind === "validate");
   const shots = tempo.filter((call) => call.kind === "screenshot");
+  const waits = calls.filter((call) => callKind(call.asked) === "screenshot").map(waitedOut);
   const firstBoard = shots.find((call) => call.boards.length > 0);
   const boards = score.screenshot?.result?.results ?? [];
   const good = boards.filter((board) => board.png && !board.error && !board.blank);
@@ -259,8 +270,8 @@ function summarize(app: App, run: string): RunSummary {
     screenshots: {
       total: shots.length,
       failed: shots.filter((call) => call.exit !== 0).length,
-      // The page had already reported an error, and the command sat out its 30 seconds.
-      waited: shots.filter((call) => call.exit !== 0 && call.s >= 30 && call.errors.some((text) => /Timeout [\s\S]*The page reported/.test(text))).length,
+      waited: waits.filter((wait) => wait !== "no").length,
+      notServed: waits.filter((wait) => wait === "not served").length,
     },
     problems: [...new Set(validates.flatMap((call) => call.problems))].sort(),
     signs: signsOf(calls),

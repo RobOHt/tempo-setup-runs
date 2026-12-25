@@ -15,10 +15,10 @@ This repository runs that line through Claude Code on 12 open source apps, with 
 51 runs, Claude Sonnet 5.6 in Claude Code, Tempo CLI 0.2.17202, December 24, 2026.
 
 - 34 of 36 runs of Tempo's prompt ended with every storyboard rendering, at a median cost of $0.62.
-- The teaser canvas guide only has a React example. In 12 of 15 runs on Vue, Nuxt, Svelte and Astro apps the agent first drew a component as if it were React. Tempo's CLI ships a guide for each of those frameworks, and nothing on the setup path points to them.
+- The teaser canvas guide only has a React example. In 12 of 15 runs on Vue, Nuxt, Svelte and Astro apps the agent first drew a component as if it were React. Tempo's CLI ships a guide for each of those frameworks, and none of the setup guides mentions them.
 - Adding one sentence that names the guide took the median time to a first storyboard on those five apps from 3 min 1 s to 1 min 25 s, and the failed captures before it from 41 to 12.
-- Right after `tempo init`, a new Expo project cannot render a storyboard on 5 of the 7 Expo releases I tried, including the current one. Two small changes to the generated files fix all of them.
-- 61 of 99 failed captures waited out a 30 second timeout after the page had already reported its error.
+- Right after `tempo init`, a new Expo project cannot render its own home screen on any of the 7 Expo releases I tried, and on 5 of them not even a red box. On the current release two lines in one file fix both.
+- 63 of 99 failed captures waited out a 30 second timeout. In 32 of those the dev server had already answered 404 or 500.
 
 The page has the rest, with a tested fix for most of it.
 
@@ -37,22 +37,22 @@ The page has the rest, with a tested fix for most of it.
 
 ```sh
 npm install
-node harness/checks.ts expo:58   # one new Expo 58 project, about a minute, nothing else to fetch
+node harness/checks.ts expo:58   # one new Expo 58 project, two or three minutes, nothing else to fetch
 
 node harness/prepare.ts          # fetches and installs the 12 apps, about 6 GB
 node harness/checks.ts           # stylesheet, blank, wait, crash, preview, expo, startup
 ```
 
-Each check copies an app, runs `tempo init`, and prints what happens before and after one small change to the project's own files. Name one or more to run only those. The output from macOS is in `data/checks.json`.
+Each check copies an app, runs `tempo init`, and prints what happens before and after a small change to the project's own files. Name one or more to run only those. The output from macOS is in `data/checks.json`, and running a check replaces its own lines there.
 
 | Check | What it shows |
 | --- | --- |
 | `stylesheet` | The teaser canvas guide's stylesheet import makes `validate` exit 1, and one declaration file fixes it |
-| `blank` | Two CSS rules in a Next.js app blank every storyboard while the capture exits 0 |
+| `blank` | Two CSS rules in a Next.js app blank every component storyboard while the capture exits 0 |
 | `wait` | A storyboard that throws at once takes 35 seconds to come back |
 | `crash` | `validate` crashes on a Nuxt project whose canvas host has never started |
 | `preview` | An open preview makes every capture fail on Nuxt |
-| `expo` | New projects on Expo 53 to 59 and one real app, as `tempo init` leaves them and with two changes |
+| `expo` | New projects on Expo 53 to 59 and one real app, as `tempo init` leaves them and with a few lines changed |
 | `startup` | The Next.js canvas host runs the app's startup hook, which may want a secret |
 
 ## Run the agent
@@ -67,10 +67,10 @@ This needs `claude` signed in and `cwebp` installed, and costs about 60 cents a 
 
 ## How a run is scored
 
-1. The app is copied from a pinned commit with its own dependencies installed, and gets an empty home folder.
+1. The app is copied from a pinned commit with its own dependencies installed. The run gets a home folder without Tempo in it, with the usual package caches linked in.
 2. Claude Code gets the prompt and works until it stops. A classifier approves ordinary steps, as a person would. It installs Tempo with Tempo's own installer.
 3. Every call to the `tempo` command goes through a small script that writes down the arguments, the time, the output and a copy of each picture. It changes nothing except dropping `--open`.
-4. Afterwards the same Tempo release validates and captures the canvas. A storyboard counts as rendered when it comes back without an error and is not one flat colour.
+4. Afterwards the same Tempo release validates and captures the canvas. A storyboard counts as rendered when it comes back without an error and is not one flat colour. Umami does not start without a secret, so the scorer sets a throwaway `APP_SECRET` for it, as the agents did.
 
 ## Tests
 

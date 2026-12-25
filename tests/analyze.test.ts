@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { callKind, clean, shotBoards, signsOf, validateProblems } from "../harness/analyze.ts";
+import { callKind, clean, shotBoards, signsOf, validateProblems, waitedOut } from "../harness/analyze.ts";
 import type { TempoCall } from "../harness/types.ts";
 
 const call = (stdout: string, code = 1, stderr = ""): TempoCall => ({
@@ -19,6 +19,24 @@ describe("what a Tempo command was for", () => {
     [["canvas", "preview", "stop", "host-check"], "preview"],
     [["canvas", "create", "teaser"], "other"],
   ])("%j is %s", (asked, kind) => expect(callKind(asked)).toBe(kind));
+});
+
+describe("captures that sat out the timeout", () => {
+  // The three shapes in the logs, shortened. Without --json the error is on stdout and only the host's notes are on stderr.
+  const timeout = "settle.target: Timeout 30000ms of polling exceeded after 31084ms. The page reported: ";
+  const starting = "Starting the canvas host in ./tempo (installing its dependencies first, if needed, can take minutes)";
+  const capture = (stdout: string, ms = 36_000, code = 1) => waitedOut({ ...call(stdout, code, starting), ms });
+  it("tells a storyboard that threw from a page that was not served", () => {
+    expect(capture(`{"results":[{"error":"${timeout}Error: No QueryClient set"}]}`)).toBe("threw");
+    expect(capture(`${timeout}Error: No QueryClient set`)).toBe("threw");
+    expect(capture(`{"results":[{"error":"${timeout}500 http://127.0.0.1:1/x.svelte; Failed to load resource"}]}`)).toBe("not served");
+    expect(capture(`{"results":[{"error":"${timeout}404 http://localhost:3036/tempo-host"}]}`)).toBe("not served");
+  });
+  it("leaves out captures that ended sooner, passed, or never reached a page", () => {
+    expect(capture(`${timeout}Error: x`, 9_000)).toBe("no");
+    expect(capture("{}", 40_000, 0)).toBe("no");
+    expect(capture("the canvas host did not start", 60_000)).toBe("no");
+  });
 });
 
 describe("reading validate's plain output", () => {

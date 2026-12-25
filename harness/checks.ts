@@ -100,7 +100,7 @@ class Project {
   }
 
   /** A canvas with one red box. A stylesheet is imported the way the teaser canvas guide does it. */
-  canvas(stylesheet?: string, body = 'createElement("div", { style: { width: 240, height: 100, background: "red" } }, "box")', extra: string[] = []): void {
+  canvas(stylesheet?: string, body = 'createElement("div", { style: { width: 240, height: 100, background: "red" } }, "box")'): void {
     const folder = "tempo/designs/canvases/check";
     const style = !stylesheet || stylesheet.startsWith("@") ? stylesheet : relative(folder, stylesheet);
     this.write(
@@ -109,7 +109,6 @@ class Project {
         'import { Canvas, Storyboard } from "tempo-sdk/canvas";',
         style && `import "${style}";`,
         'import { createElement } from "react";',
-        ...extra,
         `const Box = () => { ${body.startsWith("throw") ? body : `return ${body}`}; };`,
         "export default function Check() {",
         '  return <Canvas name="Check"><Storyboard id="box" name="Box" component={Box} layout={{ x: 0, y: 0 }} /></Canvas>;',
@@ -121,6 +120,25 @@ class Project {
     );
   }
 
+  /** A canvas that draws one component, given as the lines that define `Box`, on `count` storyboards. */
+  draw(name: string, lines: string[], count = 1): void {
+    const boards = Array.from(
+      { length: count },
+      (_, index) => `<Storyboard id="box${index || ""}" name="Box" component={Box} layout={{ x: ${index * 500}, y: 0, width: 400, height: 800 }} />`,
+    );
+    this.write(
+      `tempo/designs/canvases/${name}/index.canvas.tsx`,
+      [
+        'import { Canvas, Storyboard } from "tempo-sdk/canvas";',
+        ...lines,
+        "export default function Check() {",
+        `  return <Canvas name="${name}">${boards.join("")}</Canvas>;`,
+        "}",
+        "",
+      ].join("\n"),
+    );
+  }
+
   validate(): string {
     const { code, stdout, stderr } = this.run(["canvas", "validate", "tempo/designs/canvases/check"]);
     if (/^Bun v\d/m.test(stdout + stderr)) return `exit ${code}, crashed: ${(stderr.match(/^error: (.*)$/m)?.[1] ?? "").replaceAll(this.dir, ".").slice(0, 110)}`;
@@ -128,17 +146,22 @@ class Project {
     return `exit ${code}${codes.length ? `, ${codes.join(" ")}` : ""}`;
   }
 
-  capture(extra: NodeJS.ProcessEnv = {}): string {
-    const out = join(WORK, "shots", `${Date.now()}`);
-    const { code, stdout, stderr } = this.run(["canvas", "screenshot", "tempo/designs/canvases/check", "box", "--json", "--out", out], extra);
-    let board: Board | undefined;
+  /** Captures one storyboard, or the whole canvas when `boards` is empty. */
+  capture(extra: NodeJS.ProcessEnv = {}, name = "check", boards = ["box"]): string {
+    const out = join(WORK, "shots", `${this.app.id}-${Date.now()}`);
+    const { code, stdout, stderr } = this.run(["canvas", "screenshot", `tempo/designs/canvases/${name}`, ...boards, "--json", "--out", out], extra);
+    let results: Board[];
     try {
-      board = (JSON.parse(stdout.slice(stdout.indexOf("{"))) as { results: Board[] }).results[0];
+      results = (JSON.parse(stdout.slice(stdout.indexOf("{"))) as { results: Board[] }).results;
     } catch {
       return `exit ${code}, ${(stderr.trim().split("\n").at(-1) ?? "").replaceAll(this.dir, ".").slice(0, 140)}`;
     }
-    if (!board?.png) return `exit ${code}, ${(board?.error ?? "no picture").replaceAll(this.dir, ".").replace(/\s+/g, " ").slice(0, 170)}`;
-    return `exit ${code}, ${flatnessOf(board.png) >= BLANK ? "BLANK picture" : "painted"}`;
+    const failed = results.find((board) => !board.png);
+    const count = results.length > 1 ? `${results.filter((board) => board.png).length} of ${results.length} rendered` : "";
+    if (failed || !results.length)
+      return `exit ${code}, ${count && `${count}, `}${(failed?.error ?? "no picture").replaceAll(this.dir, ".").replace(/\s+/g, " ").slice(0, 170)}`;
+    if (count) return `exit ${code}, ${count}`;
+    return `exit ${code}, ${flatnessOf(results[0].png as string) >= BLANK ? "BLANK picture" : "painted"}`;
   }
 
   stop(): void {
@@ -226,15 +249,34 @@ function preview(): void {
 /** Every Expo release from 53 on, as its own new project, and one real app. */
 const EXPO = ["53", "54", "55", "56", "57", "58", "59", "obytes"];
 
-/** Expo 58 and later import a file that exists only in that package's `exports`. */
-const LOG_BOX = `
-const resolve = config.resolver.resolveRequest;
-config.resolver.resolveRequest = (context, name, platform) =>
-  name.startsWith("@expo/log-box/")
-    ? context.resolveRequest({ ...context, unstable_enablePackageExports: true }, name, platform)
-    : resolve(context, name, platform);
-`;
-const STORE = ['import { create } from "zustand";', 'import { devtools } from "zustand/middleware";', "const useCount = create()(devtools(() => ({ count: 42 })));"];
+/** One small change to a file that `tempo init` wrote. */
+type Change = [file: "metro.config.js" | "babel.config.js" | "package.json", from: string, to: string];
+/** Expo 58 loads files that exist only in a package's exports, and the starter has one path alias inside another. */
+const TWO_LINES: Change = [
+  "metro.config.js",
+  "module.exports = config;",
+  `config.resolver.unstable_enablePackageExports = true;
+tempoTsconfigAliases.sort((a, b) => b.prefix.length - a.prefix.length);
+
+module.exports = config;`,
+];
+/** Expo rewrites import.meta by default from 56 on. Before that it is an option. */
+const IMPORT_META: Change = ["babel.config.js", 'presets: ["babel-preset-expo"]', 'presets: [["babel-preset-expo", { unstable_transformImportMeta: true }]]'];
+
+const RED = '<View style={{ width: 240, height: 100, backgroundColor: "red" }}>';
+const BOX = ['import { Text, View } from "react-native";', `const Box = () => ${RED}<Text>box</Text></View>;`];
+const STORE = [
+  'import { Text, View } from "react-native";',
+  'import { create } from "zustand";',
+  'import { devtools } from "zustand/middleware";',
+  "const useCount = create<{ count: number }>()(devtools(() => ({ count: 42 })));",
+  `const Box = () => ${RED}<Text>{useCount((state) => state.count)}</Text></View>;`,
+];
+const screen = (path: string) => [
+  'import { SafeAreaProvider } from "react-native-safe-area-context";',
+  `import Screen from "${path}";`,
+  "const Box = () => <SafeAreaProvider><Screen /></SafeAreaProvider>;",
+];
 
 /** Runs each Expo project in a process of its own, because one takes a minute or two. */
 async function expo(): Promise<void> {
@@ -250,43 +292,61 @@ async function expo(): Promise<void> {
 }
 
 function expoProject(which: string): void {
-  const created = which !== "obytes";
-  const id = created ? `expo-${which}` : which;
-  const project = created
-    ? new Project(id, "expo", {
-        command: ["npx", "--yes", "create-expo-app@latest", "--yes", "--template", `default@sdk-${which}`],
-        expect: { host: "expo", ui: "react", appDir: "." },
-      })
-    : new Project(id, "expo");
-  if (created) spawnSync("npm", ["install", "--silent", "--no-audit", "--no-fund", "zustand@5"], { cwd: project.dir, env: project.env });
-  const paths = { metro: join(project.dir, "tempo/metro.config.js"), pkg: join(project.dir, "tempo/package.json") };
-  const written = { metro: readFileSync(paths.metro, "utf8"), pkg: readFileSync(paths.pkg, "utf8") };
-  const pin = /"typescript": "([^"]+)"/.exec(written.pkg)?.[1];
-  const off = "unstable_enablePackageExports = false";
-  if (!pin || !written.metro.includes(off) || !written.metro.includes("module.exports = config;")) throw new Error(`${id}: tempo init writes something else now`);
+  const sdk = which === "obytes" ? 54 : Number(which);
+  const id = which === "obytes" ? which : `expo-${which}`;
+  const project =
+    which === "obytes"
+      ? new Project(id, "expo")
+      : new Project(id, "expo", {
+          command: ["npx", "--yes", "create-expo-app@latest", "--yes", "--template", `default@sdk-${which}`],
+          expect: { host: "expo", ui: "react", appDir: "." },
+        });
+  if (which !== "obytes") spawnSync("npm", ["install", "--silent", "--no-audit", "--no-fund", "zustand@5"], { cwd: project.dir, env: project.env });
+
+  const files = ["metro.config.js", "babel.config.js", "package.json"] as const;
+  const written = Object.fromEntries(files.map((file) => [file, readFileSync(join(project.dir, "tempo", file), "utf8")]));
+  const pin = /"typescript": "[^"]+"/.exec(written["package.json"])?.[0] ?? "";
+  const typescript: Change = ["package.json", pin, '"typescript": "~5.9.3"'];
   /** Metro's cache does not know about its own config, so every setup gets a cache of its own. */
-  const setup = (metro: string, typescript: string): NodeJS.ProcessEnv => {
+  const setup = (changes: Change[]): NodeJS.ProcessEnv => {
     project.stop();
-    writeFileSync(paths.metro, metro);
-    writeFileSync(paths.pkg, written.pkg.replace(`"typescript": "${pin}"`, `"typescript": "${typescript}"`));
+    const next = { ...written };
+    for (const [file, from, to] of changes) {
+      if (!from || !next[file].includes(from)) throw new Error(`${id}: tempo init no longer writes ${from} in ${file}`);
+      next[file] = next[file].replace(from, to);
+    }
+    for (const file of files) writeFileSync(join(project.dir, "tempo", file), next[file]);
     const TMPDIR = join(WORK, "tmp", `${id}-${Date.now()}`);
     mkdirSync(TMPDIR, { recursive: true });
     return { TMPDIR };
   };
+
+  project.draw("box", BOX);
+  project.draw("store", STORE);
+  const home = which === "obytes" ? "" : ["src/app/index", "app/(tabs)/index"].find((path) => existsSync(join(project.dir, `${path}.tsx`)));
+  const own = home ? screen(`@/${home.replace("src/", "")}`) : ['import { Button } from "@/components/ui";', 'const Box = () => <Button label="Save" />;'];
+  const name = home ? "the starter's home screen" : "the app's button";
+  project.draw("own", own);
+  project.draw("five", own, 5);
   const version = (JSON.parse(readFileSync(join(project.dir, "node_modules/expo/package.json"), "utf8")) as { version: string }).version;
-  const store = () => project.canvas(undefined, 'createElement("div", { style: { width: 240, height: 100, background: "red" } }, String(useCount((state) => state.count)))', STORE);
 
-  project.canvas();
-  let env = setup(written.metro, pin);
-  report("expo", id, `expo ${version}, as tempo init wrote it`, project.capture(env));
+  let env = setup([]);
+  report("expo", id, `expo ${version}, a red box, as tempo init wrote it`, project.capture(env, "box"));
+  report("expo", id, `${name}, as tempo init wrote it`, project.capture(env, "own"));
 
-  env = setup(written.metro.replace("module.exports = config;", `${LOG_BOX}\nmodule.exports = config;`), "~5.9.3");
-  report("expo", id, "exports on for @expo/log-box, typescript ~5.9.3", project.capture(env));
-  store();
-  report("expo", id, "the same, with a zustand store", project.capture(env));
-
-  env = setup(written.metro.replace(off, "unstable_enablePackageExports = true"), "~5.9.3");
-  report("expo", id, "exports on for everything, with a zustand store", project.capture(env));
+  const older = sdk < 56 ? [typescript, IMPORT_META] : [];
+  env = setup([TWO_LINES, ...older]);
+  report("expo", id, "a red box, with the changes", project.capture(env, "box"));
+  report("expo", id, "a zustand store, with the changes", project.capture(env, "store"));
+  report("expo", id, `${name}, with the changes`, project.capture(env, "own"));
+  report("expo", id, `five of ${name}, with the changes`, project.capture(env, "five", []));
+  project.stop();
+  project.write("tempo/tempo-host.js", "// Metro's hot reload looks for a file with the name of the page address.\n");
+  report("expo", id, "the same five, plus an empty tempo/tempo-host.js", project.capture(env, "five", []));
+  if (sdk < 56) {
+    env = setup([TWO_LINES, typescript]);
+    report("expo", id, "a zustand store, with import.meta left alone", project.capture(env, "store"));
+  }
   project.stop();
 }
 
@@ -307,5 +367,10 @@ for (const name of chosen.length ? chosen : Object.keys(checks).filter((key) => 
   await checks[name]();
 }
 mkdirSync(dirname(TARGET), { recursive: true });
-const ran = new Set(results.map((result) => result.check));
-writeFileSync(TARGET, `${JSON.stringify({ tempo: TEMPO_VERSION, results: [...saved(TARGET).filter((result) => !ran.has(result.check)), ...results] }, null, 2)}\n`);
+const key = ({ check, app }: Result) => `${check} ${app}`;
+const ran = new Set(results.map(key));
+const all = [...saved(TARGET).filter((result) => !ran.has(key(result))), ...results];
+/** Always in the order the checks are listed, so that running one of them again changes only its own lines. */
+const order = Object.keys(checks);
+all.sort((a, b) => order.indexOf(a.check) - order.indexOf(b.check) || (a.check === "expo" ? EXPO.indexOf(a.app.replace("expo-", "")) - EXPO.indexOf(b.app.replace("expo-", "")) : 0));
+writeFileSync(TARGET, `${JSON.stringify({ tempo: TEMPO_VERSION, results: all }, null, 2)}\n`);
